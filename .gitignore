@@ -1,0 +1,32 @@
+# Dependency directories
+/node_modules
+/dist
+/build
+
+# Logs
+npm-debug.log
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.*
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# MongoDB Files
+/data/db/
+*.lock
+
+# Node.js build outputs
+/coverage
+/temp
+/tmp
+
+# Editor/IDE specific files
+.vscode
+.idea
+*.sublime-project
+*.sublime-workspace

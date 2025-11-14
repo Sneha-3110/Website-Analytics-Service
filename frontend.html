@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Analytics Service</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e5e7eb;
+        }
+        #stats-result::-webkit-scrollbar {
+            height: 6px;
+        }
+        #stats-result::-webkit-scrollbar-thumb {
+            background-color: #6366f1;
+            border-radius: 3px;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-indigo': {
+                            700: '#4338ca',
+                            600: '#4f46e5',
+                            500: '#6366f1',
+                        },
+                        'secondary-teal': {
+                            700: '#0f766e',
+                            600: '#0d9488',
+                            500: '#14b8a6',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="p-4 md:p-12">
+
+    <div class="max-w-5xl mx-auto space-y-10">
+        <header class="text-center py-6">
+            <h1 class="text-5xl font-extrabold text-gray-900 tracking-tight">
+                <span class="text-primary-indigo-700">Website Analytics</span> Service Tester
+            </h1>
+            <p class="text-gray-600 mt-3 text-lg">Simulate high-speed event ingestion and retrieve aggregated statistics.</p>
+        </header>
+
+        <div id="status-message" class="p-4 rounded-xl text-sm transition-opacity duration-300 hidden opacity-0"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-2xl shadow-2xl border-t-4 border-primary-indigo-700 transform hover:shadow-primary-indigo-500/50 transition duration-300">
+                <h2 class="text-3xl font-bold text-primary-indigo-700 mb-6 flex items-center">
+                    <svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Ingest Events (POST)
+                </h2>
+                <div class="space-y-6">
+                    <textarea id="event-payload" rows="10" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-primary-indigo-500/50 focus:border-primary-indigo-700 font-mono text-sm shadow-inner transition duration-150" placeholder="Paste your event JSON array here...">
+[
+    {
+        "site_id": "site-demo-123",
+        "event_type": "page_view",
+        "path": "/dashboard",
+        "user_id": "user-g444",
+        "timestamp": "2025-11-14T15:00:00Z"
+    },
+    {
+        "site_id": "site-demo-123",
+        "event_type": "page_view",
+        "path": "/pricing",
+        "user_id": "user-h555",
+        "timestamp": "2025-11-14T15:00:15Z"
+    },
+    {
+        "site_id": "site-demo-123",
+        "event_type": "page_view",
+        "path": "/dashboard",
+        "user_id": "user-g444",
+        "timestamp": "2025-11-14T15:00:20Z"
+    }
+]
+                    </textarea>
+                    <div class="flex space-x-4">
+                        <button id="send-single-btn" class="flex-1 bg-primary-indigo-700 text-white py-3 rounded-xl font-bold hover:bg-primary-indigo-600 transition duration-200 shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-primary-indigo-500/50">Send Single Event (First)</button>
+                        <button id="send-bulk-btn" class="flex-1 bg-primary-indigo-500 text-white py-3 rounded-xl font-bold hover:bg-primary-indigo-600 transition duration-200 shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-primary-indigo-500/50">Send All Events (Bulk)</button>
+                    </div>
+                    <p class="text-xs text-gray-500 italic pt-2 border-t border-gray-100">
+                        The Ingestion API will acknowledge immediately, and the Processor will handle the database write asynchronously.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-2xl border-t-4 border-secondary-teal-700 transform hover:shadow-secondary-teal-500/50 transition duration-300">
+                <h2 class="text-3xl font-bold text-secondary-teal-700 mb-6 flex items-center">
+                    <svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0v-5a2 2 0 012-2h2a2 2 0 012 2v5m-14 0h7m-7 0h-2"></path></svg>
+                    Retrieve Stats (GET)
+                </h2>
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <input type="text" id="stats-site-id" value="site-demo-123" placeholder="Site ID" class="flex-1 p-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-secondary-teal-500/50 focus:border-secondary-teal-700 transition duration-150" aria-label="Site ID">
+                        <input type="date" id="stats-date" class="p-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-secondary-teal-500/50 focus:border-secondary-teal-700 transition duration-150" aria-label="Date Filter">
+                    </div>
+                    
+                    <button id="get-stats-btn" class="w-full bg-secondary-teal-600 text-white py-3 rounded-xl font-bold hover:bg-secondary-teal-700 transition duration-200 shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-secondary-teal-500/50">
+                        Get Aggregated Stats
+                    </button>
+
+                    <h3 class="text-lg font-semibold text-gray-700 pt-4 border-t border-gray-100">Aggregated JSON Results:</h3>
+                    <pre id="stats-result" class="bg-gray-800 text-green-400 p-4 rounded-xl border border-gray-700 overflow-auto text-sm font-mono shadow-inner max-h-80"></pre>
+
+                    <p class="text-xs text-gray-500 italic">
+                        The Reporting API reads the processed data from MongoDB and performs aggregation queries.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const INGESTION_API_URL = 'http://localhost:3000/event';
+        const REPORTING_API_URL = 'http://localhost:3001/stats';
+
+        const statusMessage = document.getElementById('status-message');
+        const eventPayload = document.getElementById('event-payload');
+        const statsResult = document.getElementById('stats-result');
+        const statsSiteId = document.getElementById('stats-site-id');
+        const statsDate = document.getElementById('stats-date');
+        
+        function showMessage(message, type = 'success') {
+            statusMessage.textContent = message;
+            statusMessage.className = 'p-4 rounded-xl text-sm transition-opacity duration-300 shadow-lg mx-auto max-w-lg';
+            
+            if (type === 'success') {
+                statusMessage.classList.add('bg-green-500', 'text-white');
+            } else if (type === 'error') {
+                statusMessage.classList.add('bg-red-500', 'text-white');
+            } else if (type === 'info') {
+                 statusMessage.classList.add('bg-blue-500', 'text-white');
+            }
+            
+            statusMessage.classList.remove('hidden', 'opacity-0');
+            statusMessage.classList.add('opacity-100');
+            
+            setTimeout(() => {
+                statusMessage.classList.remove('opacity-100');
+                statusMessage.classList.add('opacity-0');
+                setTimeout(() => statusMessage.classList.add('hidden'), 300);
+            }, 5000);
+        }
+
+        async function sendEvent(eventData) {
+            try {
+                const response = await fetch(INGESTION_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(eventData),
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showMessage(`Event Ingested successfully (Status: ${response.status} - "${data.message}"). THIS WAS FAST!`, 'success');
+                    return true;
+                } else {
+                    const error = await response.json();
+                    showMessage(`Ingestion Error: ${response.status} - ${error.error || 'Unknown Error'}`, 'error');
+                    return false;
+                }
+            } catch (error) {
+                showMessage(`Network Error: Could not connect to Ingestion API on ${INGESTION_API_URL}. Ensure it is running.`, 'error');
+                console.error('Fetch error:', error);
+                return false;
+            }
+        }
+
+        document.getElementById('send-single-btn').addEventListener('click', () => {
+            try {
+                const events = JSON.parse(eventPayload.value.trim());
+                if (Array.isArray(events) && events.length > 0) {
+                    sendEvent(events[0]);
+                } else {
+                    showMessage('Payload must be a non-empty array of event objects.', 'error');
+                }
+            } catch (e) {
+                showMessage('Invalid JSON format in the payload.', 'error');
+                console.error('JSON Parse Error:', e);
+            }
+        });
+
+        document.getElementById('send-bulk-btn').addEventListener('click', async () => {
+            try {
+                const events = JSON.parse(eventPayload.value.trim());
+                if (!Array.isArray(events) || events.length === 0) {
+                    showMessage('Payload must be a non-empty array of event objects.', 'error');
+                    return;
+                }
+                
+                showMessage(`Sending ${events.length} events asynchronously...`, 'info');
+                
+                let successCount = 0;
+                let failureCount = 0;
+
+                for (const event of events) {
+                    const result = await sendEvent(event); 
+                    if (result) {
+                        successCount++;
+                    } else {
+                        failureCount++;
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, 50)); 
+                }
+
+                showMessage(`Bulk Send Complete: ${successCount} successful, ${failureCount} failed. The Processor Worker is now handling the writes to MongoDB.`, 'success');
+
+            } catch (e) {
+                showMessage('Invalid JSON format in the payload for bulk send.', 'error');
+                console.error('JSON Parse Error:', e);
+            }
+        });
+
+        document.getElementById('get-stats-btn').addEventListener('click', async () => {
+            const siteId = statsSiteId.value.trim();
+            const date = statsDate.value.trim();
+            let url = `${REPORTING_API_URL}?site_id=${encodeURIComponent(siteId)}`;
+            
+            if (date) {
+                url += `&date=${encodeURIComponent(date)}`;
+            }
+
+            statsResult.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(url);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statsResult.textContent = JSON.stringify(data, null, 2);
+                    showMessage('Stats retrieved successfully.', 'success');
+                } else {
+                    const error = await response.json();
+                    statsResult.textContent = JSON.stringify(error, null, 2);
+                    showMessage(`Stats Error: ${response.status} - ${error.error || 'Unknown Error'}`, 'error');
+                }
+            } catch (error) {
+                statsResult.textContent = 'Error fetching stats.';
+                showMessage(`Network Error: Could not connect to Reporting API on ${REPORTING_API_URL}. Ensure it is running.`, 'error');
+                console.error('Fetch error:', error);
+            }
+        });
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        statsDate.value = `${year}-${month}-${day}`;
+
+    </script>
+</body>
+</html>
